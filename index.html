@@ -9,28 +9,87 @@
 
   body {
     min-height: 100vh;
+    background: linear-gradient(135deg, #2b1055 0%, #7597de 100%);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    padding: 16px;
+    color: #fff;
+    transition: background 0.6s ease;
+  }
+
+  body.theme-night   { background: linear-gradient(135deg, #0b0f2b 0%, #1a1f4d 100%); }
+  body.theme-lavender{ background: linear-gradient(135deg, #4b2d6b 0%, #b58ad6 100%); }
+  body.theme-matcha  { background: linear-gradient(135deg, #1f3d2b 0%, #6ba368 100%); }
+
+  .nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .nav button {
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(6px);
+    white-space: nowrap;
+  }
+
+  .nav button:hover { background: rgba(255,255,255,0.2); }
+
+  .nav button.active {
+    background: #ff4d6d;
+    border-color: #ff4d6d;
+    box-shadow: 0 4px 14px rgba(255,77,109,0.5);
+  }
+
+  .balance {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #fff;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 7px 14px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .balance .big { color: #ffd60a; font-size: 1rem; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  #page-wheel {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #2b1055 0%, #7597de 100%);
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    padding: 20px;
-    overflow: hidden;
   }
 
+  #page-wheel.active { display: flex; }
+
   h1 {
-    color: #fff;
-    font-size: 1.6rem;
-    margin-bottom: 20px;
+    font-size: 1.45rem;
+    margin-bottom: 14px;
     text-shadow: 0 2px 10px rgba(0,0,0,0.3);
     text-align: center;
   }
 
   .wheel-container {
     position: relative;
-    width: min(90vw, 460px);
-    height: min(90vw, 460px);
+    width: min(88vw, 440px);
+    height: min(88vw, 440px);
   }
 
   canvas {
@@ -39,7 +98,7 @@
     border-radius: 50%;
     box-shadow: 0 0 0 8px rgba(255,255,255,0.15),
                 0 20px 50px rgba(0,0,0,0.4);
-    will-change: transform; /* подсказка браузеру для плавности */
+    will-change: transform;
   }
 
   .pointer {
@@ -61,13 +120,13 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 92px;
-    height: 92px;
+    width: 88px;
+    height: 88px;
     border-radius: 50%;
     border: none;
     background: radial-gradient(circle at 35% 30%, #ff8fa3, #ff4d6d);
     color: #fff;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: 700;
     cursor: pointer;
     box-shadow: 0 6px 20px rgba(0,0,0,0.35),
@@ -81,15 +140,29 @@
   .spin-btn:active:not(:disabled) { transform: translate(-50%, -50%) scale(0.95); }
   .spin-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
+  .spin-counter {
+    margin-top: 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #ffd6e0;
+    background: rgba(255,255,255,0.1);
+    padding: 6px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(6px);
+    text-align: center;
+  }
+
+  .spin-counter .big { color: #fff; font-weight: 800; font-size: 1rem; }
+
   .result {
-    margin-top: 24px;
-    min-height: 60px;
+    margin-top: 14px;
+    min-height: 54px;
     max-width: 90vw;
-    color: #fff;
-    font-size: 1.25rem;
+    font-size: 1.1rem;
     font-weight: 700;
     text-align: center;
-    padding: 14px 28px;
+    padding: 12px 22px;
     border-radius: 16px;
     background: rgba(255,255,255,0.12);
     backdrop-filter: blur(8px);
@@ -97,43 +170,59 @@
     opacity: 0;
     transform: translateY(10px) scale(0.95);
     transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-    line-height: 1.35;
+    line-height: 1.3;
   }
 
-  .result.show {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
-  .result.placeholder {
-    opacity: 0.55;
-    font-size: 1rem;
-    font-weight: 400;
-  }
+  .result.show { opacity: 1; transform: translateY(0) scale(1); }
+  .result.placeholder { opacity: 0.55; font-size: 0.95rem; font-weight: 400; }
 
   .result .theme-tag {
     display: inline-block;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1px;
     color: #ffd6e0;
     background: rgba(255,255,255,0.15);
-    padding: 4px 12px;
+    padding: 3px 10px;
     border-radius: 999px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
 
-  .result .compliment {
-    display: block;
-    font-size: 1.2rem;
-    font-weight: 600;
+  .result .compliment { display: block; font-size: 1.05rem; font-weight: 600; }
+
+  .result .compliment-sticker {
+    font-size: 1.4rem;
+    margin-right: 6px;
+    vertical-align: middle;
+    display: inline-block;
   }
+
+  .result .new-badge {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: #ffd60a;
+    color: #2b1055;
+    padding: 3px 8px;
+    border-radius: 999px;
+    vertical-align: middle;
+  }
+
+  .result.super-prize {
+    background: linear-gradient(135deg, rgba(255,214,10,0.25), rgba(255,77,109,0.25));
+    border-color: #ffd60a;
+    box-shadow: 0 0 30px rgba(255,214,10,0.4);
+  }
+
+  .result.super-prize .theme-tag { background: #ffd60a; color: #2b1055; }
 
   .heart {
     position: fixed;
     pointer-events: none;
-    font-size: 22px;
+    font-size: 20px;
     z-index: 100;
     animation: floatUp 1.6s ease-out forwards;
   }
@@ -142,158 +231,1128 @@
     0%   { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
     100% { opacity: 0; transform: translateY(-140px) scale(1.6) rotate(25deg); }
   }
+
+  #page-collection {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .collection-header { text-align: center; margin-bottom: 20px; }
+  .collection-header h1 { margin-bottom: 6px; }
+
+  .collection-title-badge {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #ffd6e0;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .counter { font-size: 1.05rem; font-weight: 600; color: #ffd6e0; }
+  .counter .big { font-size: 1.35rem; color: #fff; }
+
+  .progress-bar {
+    width: 100%;
+    max-width: 400px;
+    height: 10px;
+    margin: 10px auto 0;
+    background: rgba(255,255,255,0.15);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff8fa3, #ff4d6d);
+    border-radius: 999px;
+    transition: width 0.5s ease;
+  }
+
+  .golden-shelf {
+    max-width: 700px;
+    margin: 0 auto 18px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(255,214,10,0.18), rgba(255,77,109,0.18));
+    border: 1px solid rgba(255,214,10,0.6);
+    box-shadow: 0 0 20px rgba(255,214,10,0.25);
+  }
+
+  .golden-shelf-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #ffd60a;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .golden-shelf-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+
+  .golden-shelf-list li { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; }
+
+  .golden-shelf-list .medal { font-size: 1.05rem; flex-shrink: 0; }
+
+  .golden-shelf-list .count {
+    margin-left: auto;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #ffd60a;
+    background: rgba(0,0,0,0.2);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .theme-block {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(6px);
+  }
+
+  .theme-block.super {
+    border-color: rgba(255,214,10,0.5);
+    background: linear-gradient(135deg, rgba(255,214,10,0.08), rgba(255,77,109,0.08));
+  }
+
+  .theme-block.completed {
+    border-color: #ffd60a;
+    box-shadow: 0 0 20px rgba(255,214,10,0.25);
+  }
+
+  .theme-block-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .theme-block-title > span:first-child {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .theme-block-title .theme-icon { font-size: 1.1rem; }
+
+  .theme-block-title .count {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #ffd6e0;
+    background: rgba(255,255,255,0.12);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .completed-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: #ffd60a;
+    color: #2b1055;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .compliment-list { list-style: none; }
+
+  .compliment-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    border-bottom: 1px dashed rgba(255,255,255,0.12);
+  }
+
+  .compliment-list li:last-child { border-bottom: none; }
+
+  .compliment-list li .mark { flex-shrink: 0; font-size: 0.9rem; margin-top: 2px; }
+  .compliment-list li .text { flex: 1; }
+
+  .compliment-list li .drop-count {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: rgba(255,214,224,0.65);
+    background: rgba(255,255,255,0.08);
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .compliment-list li.unlocked .mark { color: #ffd60a; }
+  .compliment-list li.locked { opacity: 0.35; }
+  .compliment-list li.locked .mark { color: rgba(255,255,255,0.4); }
+  .compliment-list li.locked .drop-count { display: none; }
+
+  /* ── Купон ──────────────────────────────────────────────── */
+  .coupon-area { margin-top: 16px; }
+
+  .coupon-scene {
+    perspective: 1000px;
+    -webkit-perspective: 1000px;
+    width: 100%;
+  }
+
+  .coupon {
+    position: relative;
+    width: 100%;
+    min-height: 190px;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    cursor: pointer;
+  }
+
+  .coupon.flipped { transform: rotateY(180deg); }
+
+  .coupon-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transform: translateZ(0);
+    border-radius: 14px;
+    padding: 14px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 0% 50%, transparent 0 12px, #fff 12px) left / 51% 100% no-repeat,
+      radial-gradient(circle at 100% 50%, transparent 0 12px, #fff 12px) right / 51% 100% no-repeat;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    color: #2b1055;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .coupon-face * { pointer-events: auto; }
+
+  .coupon.flipped .coupon-face:not(.coupon-back) {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.05s linear 0.3s, visibility 0s linear 0.3s;
+  }
+
+  .coupon-back {
+    transform: rotateY(180deg);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.05s linear 0.3s, visibility 0s linear 0.3s;
+  }
+
+  .coupon.flipped .coupon-back {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.05s linear 0.3s, visibility 0s linear 0.3s;
+  }
+
+  .coupon-face::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #fff 0%, #fff5f8 60%, #ffe6ee 100%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .coupon-face::after {
+    content: "";
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    left: 50%;
+    width: 0;
+    border-left: 2px dashed rgba(43,16,85,0.18);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .coupon-back::before {
+    background: linear-gradient(135deg, #fff5f8 0%, #ffe6ee 60%, #ffd6e0 100%);
+  }
+
+  .coupon-front-inner,
+  .coupon-back-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 100%;
+    gap: 4px;
+    padding: 0 8px;
+  }
+
+  .coupon-top {
+    position: absolute;
+    top: 10px;
+    left: 22px;
+    right: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #c9184a;
+    pointer-events: none;
+  }
+
+  .coupon-top .coupon-number {
+    color: #2b1055;
+    opacity: 0.6;
+    letter-spacing: 1px;
+  }
+
+  .coupon-icon { font-size: 1.7rem; line-height: 1; }
+
+  .coupon-name {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #2b1055;
+    line-height: 1.2;
+  }
+
+  .coupon-hint {
+    font-size: 0.7rem;
+    color: #c9184a;
+    opacity: 0.75;
+    margin-top: 2px;
+    font-weight: 600;
+  }
+
+  .coupon-desc {
+    font-size: 0.88rem;
+    line-height: 1.4;
+    color: #2b1055;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .coupon-activate-btn {
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: none;
+    background: #ff4d6d;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(255,77,109,0.4);
+  }
+
+  .coupon-activate-btn:hover { transform: scale(1.05); }
+  .coupon-activate-btn:active { transform: scale(0.97); }
+
+  .coupon.used .coupon-face::before {
+    background: linear-gradient(135deg, #e8e8ec 0%, #d8d8de 60%, #cfcfd6 100%);
+  }
+
+  .coupon.used .coupon-name { color: rgba(43,16,85,0.45); }
+  .coupon.used .coupon-icon { opacity: 0.4; }
+  .coupon.used .coupon-desc { color: rgba(43,16,85,0.45); }
+  .coupon.used .coupon-activate-btn { display: none; }
+
+  .coupon-used-label {
+    display: none;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #c9184a;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border: 2px solid #c9184a;
+    border-radius: 6px;
+    transform: rotate(-6deg);
+    opacity: 0.8;
+  }
+
+  .coupon.used .coupon-used-label { display: inline-block; }
+
+  .btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+
+  .reset-btn {
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.08);
+    color: #ffd6e0;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .reset-btn:hover { background: rgba(255,77,109,0.3); color: #fff; }
+
+  /* ── Магазин ────────────────────────────────────────────── */
+  #page-shop {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .shop-header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .shop-header h1 { margin-bottom: 8px; }
+
+  .shop-section { margin-bottom: 24px; }
+
+  .shop-section-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #ffd6e0;
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+
+  .shop-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    backdrop-filter: blur(6px);
+    transition: all 0.2s ease;
+  }
+
+  .shop-item:hover { background: rgba(255,255,255,0.13); }
+
+  .shop-item.owned {
+    border-color: rgba(255,214,10,0.5);
+    background: linear-gradient(135deg, rgba(255,214,10,0.08), rgba(255,77,109,0.08));
+  }
+
+  .shop-item-icon {
+    font-size: 1.6rem;
+    flex-shrink: 0;
+    width: 36px;
+    text-align: center;
+  }
+
+  .shop-item-info { flex: 1; min-width: 0; }
+
+  .shop-item-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+
+  .shop-item-desc {
+    font-size: 0.78rem;
+    color: rgba(255,214,224,0.75);
+    line-height: 1.3;
+  }
+
+  .shop-item-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+    align-items: stretch;
+  }
+
+  .shop-item-btn {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: none;
+    background: #ff4d6d;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    min-width: 86px;
+  }
+
+  .shop-item-btn:hover:not(:disabled) { transform: scale(1.05); }
+  .shop-item-btn:active:not(:disabled) { transform: scale(0.97); }
+  .shop-item-btn:disabled {
+    background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.4);
+    cursor: not-allowed;
+  }
+
+  .shop-item-btn.owned {
+    background: rgba(255,214,10,0.25);
+    color: #ffd60a;
+    cursor: default;
+  }
+
+  .shop-item-btn.active-boost {
+    background: rgba(255,214,10,0.35);
+    color: #ffd60a;
+  }
+
+  .shop-item-btn.secondary {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    font-size: 0.75rem;
+    padding: 6px 12px;
+    min-width: 86px;
+  }
+
+  .shop-item-btn.secondary:hover:not(:disabled) {
+    background: rgba(255,255,255,0.24);
+  }
+
+  .shop-item-btn.selected {
+    background: rgba(255,214,10,0.35);
+    color: #ffd60a;
+    cursor: default;
+  }
+
+  .timer-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #ffd6e0;
+    text-align: center;
+    white-space: nowrap;
+  }
 </style>
 </head>
 <body>
 
-  <h1>💕 Колесо комплиментов 💕</h1>
-
-  <div class="wheel-container">
-    <div class="pointer"></div>
-    <canvas id="wheel" width="1000" height="1000"></canvas>
-    <button class="spin-btn" id="spinBtn">КРУТИТЬ</button>
+  <div class="nav">
+    <button id="nav-wheel" class="active">🎡 Колесо</button>
+    <button id="nav-collection">📋 Коллекция</button>
+    <button id="nav-shop">🛒 Магазин</button>
+    <span class="balance">💖 <span class="big" id="balanceValue">0</span></span>
   </div>
 
-  <div class="result placeholder" id="result">Нажми «Крутить» 😉</div>
+  <div class="page active" id="page-wheel">
+    <h1>💕 Колесо комплиментов 💕</h1>
+
+    <div class="wheel-container">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="1000" height="1000"></canvas>
+      <button class="spin-btn" id="spinBtn">КРУТИТЬ</button>
+    </div>
+
+    <div class="spin-counter" id="spinCounter">
+      Комплиментов получено: <span class="big">0</span>
+    </div>
+
+    <div class="result placeholder" id="result">Нажми «Крутить» 😉</div>
+  </div>
+
+  <div class="page" id="page-collection">
+    <div class="collection-header">
+      <h1>📋 Собранные комплименты</h1>
+      <div class="collection-title-badge" id="titleBadge">🌱 Новичок</div>
+      <div class="counter" id="counter">Собрано комплиментов <span class="big">0</span> из 101</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div id="goldenShelf"></div>
+    <div id="collectionList"></div>
+
+    <div class="btn-row">
+      <button class="reset-btn" id="resetBtn">Сбросить прогресс</button>
+    </div>
+  </div>
+
+  <div class="page" id="page-shop">
+    <div class="shop-header">
+      <h1>🛒 Магазин</h1>
+    </div>
+    <div id="shopList"></div>
+  </div>
 
 <script>
-  // ── Темы и комплименты ───────────────────────────────────
   const THEMES = [
     {
-      name: "Улыбка и смех",
+      name: "Ты моя..",
       color: "#ff4d6d",
+      weight: 4,
+      categoryIcon: "🐾",
       items: [
-        "У тебя самая красивая улыбка на свете!",
-        "Твой смех – моя любимая музыка!",
-        "Ты причина моей улыбки!)",
-        "Ты бываешь очень смешной!)"
-      ]
+        { text: "Ты мой миленький котёнок!", sticker: "🐱" },
+        { text: "Ты мой забавный пингвинёнок!", sticker: "🐧" },
+        { text: "Ты мой самый красивый цветочек!", sticker: "🌸" },
+        { text: "Ты мой маленький росточек!", sticker: "🌱" },
+        { text: "Ты моя сладкая булочка!", sticker: "🥐" },
+        { text: "Ты моя рыбка!", sticker: "🐟" },
+        { text: "Ты моё солнышко!", sticker: "☀️" },
+        { text: "Ты моё счастье!", sticker: "💖" },
+        { text: "Ты моя главная радость!", sticker: "🎉" },
+        { text: "Ты мой лучший подарочек!", sticker: "🎁" },
+        { text: "Ты мой снеговичок!", sticker: "☃️" },
+        { text: "Ты - мой главный супер-приз!", sticker: "🏆" },
+        { text: "Мия уже соскучилась по тебе!", sticker: "🐾" }
+      ],
+      coupon: {
+        icon: "🏆",
+        name: "Спор в твою пользу",
+        desc: "В любом споре последнее слово за тобой. Один раз, без «но». Активируй, когда нужно, чтобы я согласился 😄"
+      }
     },
     {
-      name: "Глаза и внешность",
+      name: "Ты очаровашка!",
       color: "#ff8fa3",
+      weight: 4,
+      categoryIcon: "✨",
       items: [
-        "Твои глаза – как отдельный вид искусства!",
-        "Я могу смотреть на тебя бесконечно!",
-        "Ты выглядишь потрясающе! Утром тоже!)",
-        "Обожаю твои мягкие щёчки!)",
-        "У тебя очень красивое имя!)",
-        "Ты мой самый красивый цветочек!)"
-      ]
+        { text: "В твои глаза я готов смотреть вечность!", sticker: "👀" },
+        { text: "У тебя невероятно красивые глаза!", sticker: "😍" },
+        { text: "Ты выглядишь слишком мило!", sticker: "🥰" },
+        { text: "У тебя очень милое личико!)", sticker: "😊" },
+        { text: "Твои руки самые нежные!", sticker: "🤲" },
+        { text: "Держать тебя за руку сплошное удовольствие!", sticker: "🤝" },
+        { text: "У тебя такие нежные щёчки!", sticker: "😚" },
+        { text: "Буп тебя в носик!", sticker: "👃" },
+        { text: "Твои волосы всегда очень вкусно пахнут!", sticker: "💇‍♀️" },
+        { text: "Я готов прикасаться к тебе каждую секунду!", sticker: "🫶" },
+        { text: "Ты даже кушаешь мило!", sticker: "🍽️" },
+        { text: "Мне нравится смотреть в твои счастливые глаза!", sticker: "👁️" },
+        { text: "Для меня ты будешь красивой всегда: даже утром без укладки, с сонными глазками!", sticker: "🌅" }
+      ],
+      coupon: {
+        icon: "💝",
+        name: "Комплимент-марафон",
+        desc: "10 комплиментов подряд, без остановки. Активируй в любой момент, даже когда я этого не жду"
+      }
     },
     {
-      name: "Нежность и забота",
+      name: "Я люблю…",
       color: "#ffb3c1",
+      weight: 4,
+      categoryIcon: "💋",
       items: [
-        "У тебя такие нежные руки!",
-        "Твоя забота это отдельный вид тепла!",
-        "Ты умеешь создать уют из ничего!)",
-        "Твои объятия лечат лучше любого лекарства!",
-        "Наши объятия – моё любимое времяпровождение!)",
-        "У твоих волос очень вкусный запах!"
-      ]
+        { text: "Я люблю твои глаза!", sticker: "👀" },
+        { text: "Я люблю твои нежные губы!", sticker: "💋" },
+        { text: "Я люблю твои мягкие щёчки!", sticker: "😚" },
+        { text: "Я люблю твои гладкие ручки!", sticker: "🤲" },
+        { text: "Я люблю целовать тебя в носик!", sticker: "👃" },
+        { text: "Я люблю целовать тебя в шею!", sticker: "😘" },
+        { text: "Я люблю гладить твои руки и спину!", sticker: "🫶" },
+        { text: "Я люблю твои длинные волосы!", sticker: "💇‍♀️" },
+        { text: "Я люблю твои шикарные ножки!", sticker: "🦵" },
+        { text: "Я люблю каждый сантиметр твоей внешности!", sticker: "💯" },
+        { text: "Поцелуи с тобой это отдельный вид удовольствия!", sticker: "😘" },
+        { text: "Твои прикосновения вызывают у меня тёплые чувства!", sticker: "🔥" },
+        { text: "Обожаю твой смех и улыбку!", sticker: "😄" }
+      ],
+      coupon: {
+        icon: "💆",
+        name: "Массаж",
+        desc: "Постараюсь сделать тебе расслабляющий массаж, чтобы твоя бедная спина отдохнула"
+      }
     },
     {
-      name: "Характер и ум",
+      name: "Внутренние качества",
       color: "#c9184a",
+      weight: 4,
+      categoryIcon: "🌸",
       items: [
-        "Ты самая добрая девушка на планете!",
-        "Ты моя умничка!)",
-        "Твоя честность – это то, что я сильно ценю!",
-        "Ценю твою искренность!",
-        "Ты очень талантливая девушка!",
-        "Ты лучшая в том, что делаешь!",
-        "Твоя интуиция меня иногда удивляет!)"
-      ]
+        { text: "Ты очень приятная в общении девушка!", sticker: "💬" },
+        { text: "Ты самая забавная!", sticker: "🤭" },
+        { text: "Ты создаёшь уют своим присутствием!", sticker: "🏡" },
+        { text: "Ты очень добрая девушка!", sticker: "🥹" },
+        { text: "С тобой очень комфортно быть рядом!", sticker: "🫂" },
+        { text: "Рядом с тобой я ощущаю спокойствие!", sticker: "🧘‍♀️" },
+        { text: "Твоя любовь к животным меня умиляет!", sticker: "🐾" },
+        { text: "Твоя улыбка от сладостей поднимает моё настроение!", sticker: "🍬" },
+        { text: "Твоя игривость моментами заставляет влюбляться в тебя ещё сильнее!", sticker: "🎾" },
+        { text: "Ты заряжаешь меня энергией одним своим присутствием!", sticker: "⚡" },
+        { text: "Ты очень талантливый человек!", sticker: "🎨" },
+        { text: "Ты меняешь меня в лучшую сторону!", sticker: "📈" },
+        { text: "У тебя мастерски получается украшать всё вокруг!", sticker: "🎀" }
+      ],
+      coupon: {
+        icon: "🐧",
+        name: "Новая игрушка пингвина",
+        desc: "Покупаю тебе нового пингвинчика, которого у тебя ещё не было. Возможно даже съедобного!"
+      }
     },
     {
-      name: "Поддержка и вдохновение",
+      name: "Случайные",
       color: "#ff758f",
+      weight: 4,
+      categoryIcon: "🎲",
       items: [
-        "Я всегда готов тебя поддержать!",
-        "Ты меняешь меня в лучшую сторону!",
-        "Ты меня вдохновляешь!)",
-        "Твоя энергия заряжает меня!",
-        "Ты очень близкий для меня человек!",
-        "С тобой я забываю, что такое скука!)"
-      ]
+        { text: "Целую тебя!", sticker: "😘" },
+        { text: "Обнимаю тебя!", sticker: "🤗" },
+        { text: "Ты мне привила любовь к растениям!", sticker: "🌿" },
+        { text: "Спасибо за всё, что ты для меня делаешь!", sticker: "🙏" },
+        { text: "В моменты грусти помни, что всегда можешь написать мне и я тебя подбодрю!", sticker: "💌" },
+        { text: "Я скучаю по Мише!", sticker: "🐈" },
+        { text: "Мне нравится тебя тыкать!", sticker: "👉" },
+        { text: "С тебя поцелуй!", sticker: "💋" },
+        { text: "Надеюсь вкладыши мы собрали!🤣", sticker: "🤣" },
+        { text: "Ты наполняешь мои серые дни красками!", sticker: "🎨" },
+        { text: "Однажды мы заведём себе геккона и назовем его Гриша!", sticker: "🦎" },
+        { text: "Благодаря тебе у меня дома живут 5 цветочков!", sticker: "🪴" },
+        { text: "Ты кушаешь как воробушек!", sticker: "🐦" }
+      ],
+      coupon: {
+        icon: "🍬",
+        name: "Гора сладостей",
+        desc: "Собираю гору вкусняшек — шоколад, конфеты, печенье, всё, что любишь. Без ограничений по количеству."
+      }
     },
     {
-      name: "Время вместе",
+      name: "Напоминаю, что..",
       color: "#ffa5b0",
+      weight: 4,
+      categoryIcon: "📌",
       items: [
-        "Я помню нашу первую прогулку вместе – это было мило!)",
-        "С тобой даже обычный день становится особенным!",
-        "Каждая наша прогулка – это огромная радость для меня!",
-        "Каждый момент с тобой это подарок для меня!)",
-        "Каждая встреча с тобой для меня особенная!)",
-        "С тобой интересно говорить о чём угодно!",
-        "Я скучаю по тебе даже когда ты рядом!)",
-        "Я готов слушать тебя вечно!"
-      ]
+        { text: "Напоминаю, что ты самая лучшая девушка на свете!", sticker: "👑" },
+        { text: "Напоминаю, что у тебя невероятно красивая улыбка!", sticker: "😁" },
+        { text: "Напоминаю, что ты моя главная удача!", sticker: "🍀" },
+        { text: "Напоминаю, что я готов слушать тебя бесконечно долго!", sticker: "👂" },
+        { text: "Напоминаю, что я тебя очень-очень-очень-очень люблю!", sticker: "❤️" },
+        { text: "Напоминаю, что я скучаю по тебе!", sticker: "🥺" },
+        { text: "Напоминаю, что своим присутствием ты делаешь любой мой день ярким и позитивным!", sticker: "🌈" },
+        { text: "Напоминаю, что рядом с тобой я самый счастливый человек на планете!", sticker: "🌍" },
+        { text: "Напоминаю, что ты выглядишь потрясающе! Даже по утрам! (Да-да, я видел!)", sticker: "🌅" },
+        { text: "Для тебя мне хочется стараться всё больше и больше!", sticker: "💪" },
+        { text: "Ты вдохновляешь меня на новые вещи и поступки!", sticker: "🚀" },
+        { text: "Я начинаю скучать по тебе спустя секунду, как перестал тебя видеть!", sticker: "⏱️" },
+        { text: "Рядом с тобой я не знаю слова «скука»!", sticker: "🎢" }
+      ],
+      coupon: {
+        icon: "🛍️",
+        name: "Покупаю вещь, которую ты давно хотела",
+        desc: "Всё просто, ты показываешь – я покупаю!)"
+      }
     },
     {
-      name: "Любовь и счастье",
+      name: "Ты — моё вдохновение",
       color: "#e5383b",
+      weight: 4,
+      categoryIcon: "🌟",
       items: [
-        "Ты моё счастье!",
-        "Я люблю тебя больше с каждым днём!",
-        "Ты моя радость!)",
-        "С тобой я чувствую себя счастливым каждый день!",
-        "Ты – моя самая большая удача!!!",
-        "Хочу быть с тобой вместе всегда!)",
-        "Ты моя мечта, которая стала реальностью!!",
-        "Утром я думаю только о тебе!",
-        "Любовь к тебе это моё самое лучшее решение!)",
-        "Я люблю тебя! Люблю за всё, что ты делаешь для меня!",
-        "Ты – главный повод для радости!"
-      ]
+        { text: "Я думаю о тебе всегда: утром, днём, вечером. Каждую минуту!", sticker: "🕰️" },
+        { text: "Каждый момент с тобой это повод для счастья!", sticker: "💫" },
+        { text: "Твои объятья – лучший способ расслабиться!", sticker: "🤗" },
+        { text: "Каждая наша встреча огромная радость для меня!", sticker: "🎊" },
+        { text: "Любая прогулка с тобой это повод быть счастливым!", sticker: "🚶‍♀️" },
+        { text: "Я очень ценю твою помощь и поддержку!", sticker: "🤝" },
+        { text: "Мне нравится радовать тебя любыми мелочами!", sticker: "🎁" },
+        { text: "Твоя любовь к растениям умиляет, к пингвинчикам тоже!", sticker: "🌱" },
+        { text: "Рядом с тобой находиться очень комфортно!", sticker: "🛋️" },
+        { text: "В любой момент я готов тебя поддержать и помочь!", sticker: "🫂" },
+        { text: "Ты – мой главный источник вдохновения!", sticker: "💡" },
+        { text: "Хочу быть всегда вместе с тобой!", sticker: "💞" },
+        { text: "Хочу взять тебя и прижать к себе!", sticker: "🫶" }
+      ],
+      coupon: {
+        icon: "🍕",
+        name: "Вкусно тебя покормить",
+        desc: "Кормлю тебя твоей любимой едой на твой выбор! Пицца, роллы, или что-то из Додо – что угодно!)"
+      }
     },
     {
-      name: "Сюрпризы и мечты",
-      color: "#ff6b8b",
+      name: "Супер-приз",
+      color: "#ffd60a",
+      weight: 1,
+      isSuperPrize: true,
+      categoryIcon: "🎁",
       items: [
-        "Интересно сделал ли я предложение?)",
-        "Я хочу исполнять твои мечты!)",
-        "Я хочу радовать тебя каждый день!)",
-        "СУПЕР-ПРИЗ: Букет цветов и киндеры!))",
-        "Ты мой котёночек!",
-        "Ты мой пингвинчик!)",
-        "Ты сегодня милашка!",
-        "В тебе всё прекрасно, даже когда ты злишься!)",
-        "Мне очень нравится твой вкус в одежде!)",
-        "Ты очень приятный в общении человек!",
-        "Ты делаешь мой мир ярче просто своим присутствием!)"
-      ]
+        { text: "Шоколадка / киндер", sticker: "🍫" },
+        { text: "Мармеладки", sticker: "🍬" },
+        { text: "Чипсы", sticker: "🍟" },
+        { text: "Пицца", sticker: "🍕" },
+        { text: "Роллы", sticker: "🍣" },
+        { text: "Колечко", sticker: "💍" },
+        { text: "Браслет", sticker: "📿" },
+        { text: "Букет цветов", sticker: "💐" },
+        { text: "Сырцееды", sticker: "🧀" },
+        { text: "Подвеска на шею", sticker: "📿" }
+      ],
+      coupon: {
+        icon: "🎁",
+        name: "Один раз можно всё",
+        desc: "Один раз соглашаюсь на то, на что обычно не соглашаюсь. Ты говоришь — я делаю. Без «но» и «давай потом»."
+      }
     }
   ];
-  // ─────────────────────────────────────────────────────────
+
+  const GRAND_COUPON = {
+    icon: "💍",
+    name: "Право требовать предложение",
+    desc: "Если предложение ещё не сделано — можешь потребовать его в любой момент. Я не отверчусь и не переведу тему. Один раз. Но этого раза достаточно 💍"
+  };
+
+  const TITLES = [
+    { min: 0,   icon: "🌱", name: "Новичок" },
+    { min: 20,  icon: "💫", name: "Очаровашка" },
+    { min: 40,  icon: "✨", name: "Звёздочка" },
+    { min: 60,  icon: "💖", name: "Сердцеедка" },
+    { min: 80,  icon: "👑", name: "Королева комплиментов" },
+    { min: 101, icon: "🏆", name: "Легенда" }
+  ];
+
+  function getTitle(count) {
+    let result = TITLES[0];
+    for (const t of TITLES) {
+      if (count >= t.min) result = t;
+    }
+    return result;
+  }
+
+  const TOTAL = THEMES.reduce((s, t) => s + t.items.length, 0);
+
+  function hashText(str) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = (h * 0x01000193) >>> 0;
+    }
+    return h.toString(36);
+  }
+
+  const complimentId = (themeIdx, itemIdx) =>
+    hashText(THEMES[themeIdx].items[itemIdx].text);
+
+  const STORAGE_KEY   = "wheel-compliments-unlocked";
+  const COUPONS_KEY   = "wheel-coupons-used";
+  const STATS_KEY     = "wheel-spin-stats";
+  const HEARTS_KEY    = "wheel-hearts";
+  const OWNED_KEY     = "wheel-owned-cosmetics";
+  const BOOSTS_KEY    = "wheel-boosts";
+  const SETTINGS_KEY  = "wheel-settings";
+  const MIGRATED_FLAG = "wheel-compliments-migrated-v2";
+
+  function loadUnlocked() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      let stored = raw ? JSON.parse(raw) : null;
+      if (stored && Array.isArray(stored)) {
+        const looksLikeOld = stored.some(id => /^\d+-\d+$/.test(id));
+        if (looksLikeOld) {
+          const migratedSet = new Set();
+          stored.forEach(oldId => {
+            const m = oldId.match(/^(\d+)-(\d+)$/);
+            if (!m) return;
+            const tIdx = parseInt(m[1], 10);
+            const iIdx = parseInt(m[2], 10);
+            if (THEMES[tIdx] && THEMES[tIdx].items[iIdx] !== undefined) {
+              migratedSet.add(complimentId(tIdx, iIdx));
+            }
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([...migratedSet]));
+          localStorage.setItem(MIGRATED_FLAG, "1");
+          return migratedSet;
+        }
+        return new Set(stored);
+      }
+      return new Set();
+    } catch (e) { return new Set(); }
+  }
+
+  function saveUnlocked(set) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...set])); } catch (e) {}
+  }
+
+  function loadUsedCoupons() {
+    try {
+      const raw = localStorage.getItem(COUPONS_KEY);
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch (e) { return new Set(); }
+  }
+
+  function saveUsedCoupons(set) {
+    try { localStorage.setItem(COUPONS_KEY, JSON.stringify([...set])); } catch (e) {}
+  }
+
+  function loadStats() {
+    try {
+      const raw = localStorage.getItem(STATS_KEY);
+      if (!raw) return {};
+      const obj = JSON.parse(raw);
+      return (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveStats(stats) {
+    try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {}
+  }
+
+  function loadHearts() {
+    try {
+      const raw = localStorage.getItem(HEARTS_KEY);
+      const n = raw ? parseInt(raw, 10) : 0;
+      return isNaN(n) || n < 0 ? 0 : n;
+    } catch (e) { return 0; }
+  }
+
+  function saveHearts(n) {
+    try { localStorage.setItem(HEARTS_KEY, String(n)); } catch (e) {}
+  }
+
+  function loadOwned() {
+    try {
+      const raw = localStorage.getItem(OWNED_KEY);
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch (e) { return new Set(); }
+  }
+
+  function saveOwned(set) {
+    try { localStorage.setItem(OWNED_KEY, JSON.stringify([...set])); } catch (e) {}
+  }
+
+  function loadBoosts() {
+    try {
+      const raw = localStorage.getItem(BOOSTS_KEY);
+      if (!raw) return {};
+      const obj = JSON.parse(raw);
+      return (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveBoosts(obj) {
+    try { localStorage.setItem(BOOSTS_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) return { bgTheme: "default", heartAnim: "default" };
+      const obj = JSON.parse(raw);
+      return Object.assign({ bgTheme: "default", heartAnim: "default" }, obj);
+    } catch (e) {
+      return { bgTheme: "default", heartAnim: "default" };
+    }
+  }
+
+  function saveSettings(obj) {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+
+  let unlocked    = loadUnlocked();
+  let usedCoupons = loadUsedCoupons();
+  let spinStats   = loadStats();
+  let hearts      = loadHearts();
+  let owned       = loadOwned();
+  let boosts      = loadBoosts();
+  let settings    = loadSettings();
+
+  function totalSpins() {
+    return Object.values(spinStats).reduce((a, b) => a + b, 0);
+  }
+
+  function applyBgTheme() {
+    document.body.className = "";
+    if (settings.bgTheme !== "default") {
+      document.body.classList.add("theme-" + settings.bgTheme);
+    }
+  }
+
+  const SHOP_ITEMS = [
+    { id: "bg-night",    category: "🌌 Темы фона", icon: "🌙", name: "Тема «Ночь»",      desc: "Тёмно-синий градиент фона",      price: 10, type: "bg",   value: "night" },
+    { id: "bg-lavender", category: "🌌 Темы фона", icon: "💜", name: "Тема «Лаванда»",   desc: "Нежно-фиолетовый градиент",      price: 20, type: "bg",   value: "lavender" },
+    { id: "bg-matcha",   category: "🌌 Темы фона", icon: "🍵", name: "Тема «Матча»",     desc: "Зелёный градиент фона",          price: 30, type: "bg",   value: "matcha" },
+
+    { id: "anim-stars",  category: "✨ Анимации сердечек", icon: "⭐", name: "Анимация «Звёзды»", desc: "При выпадении летят ✨🌟⭐", price: 15, type: "anim", value: "stars" },
+    { id: "anim-flowers",category: "✨ Анимации сердечек", icon: "🌸", name: "Анимация «Цветы»",  desc: "При выпадении летят 🌸🌺🌷", price: 20, type: "anim", value: "flowers" },
+
+    { id: "boost-double",   category: "⚡ Утилитарное", icon: "⚡", name: "×2 сердечка на 10 минут", desc: "Все вращения дают в 2 раза больше сердечек 10 минут", price: 150, type: "boost", value: "double-hearts", duration: 600 },
+    { id: "boost-guarantee",category: "⚡ Утилитарное", icon: "🎯", name: "Супер-приз гарантирован",  desc: "Следующий спин точно попадёт в сектор супер-приза",     price: 50,  type: "boost", value: "guaranteed-super" },
+    { id: "boost-skip",     category: "⚡ Утилитарное", icon: "⏩", name: "Пропуск анимации (10 мин)", desc: "Колесо крутится 1.5 сек вместо 5 в течение 10 минут",  price: 150, type: "boost", value: "skip-animation", duration: 600 },
+    { id: "boost-autospin", category: "⚡ Утилитарное", icon: "🔁", name: "Автоспин ×5",              desc: "Запускает 5 вращений подряд автоматически",              price: 35,  type: "boost", value: "autospin", count: 5 },
+    { id: "boost-luck",     category: "⚡ Утилитарное", icon: "🍀", name: "Удача ×2 на 10 вращений",  desc: "Шанс супер-приза удваивается на 10 вращений",            price: 25,  type: "boost", value: "lucky-10", count: 10 },
+
+    { id: "content-random", category: "🎁 Контент", icon: "🎁", name: "Гарантированный новый комплимент", desc: "При следующем вращении колеса выпадет новый комплимент", price: 30, type: "boost", value: "next-new" }
+  ];
+
+  const SHOP_CATEGORIES = [
+    "🌌 Темы фона",
+    "✨ Анимации сердечек",
+    "⚡ Утилитарное",
+    "🎁 Контент"
+  ];
+
+  function isBoostActive(key) {
+    const b = boosts[key];
+    if (!b) return false;
+    if (typeof b === "number") return b > Date.now();
+    if (typeof b === "object" && b.expiresAt) return b.expiresAt > Date.now();
+    return false;
+  }
+
+  function isItemOwned(item) {
+    if (item.type === "bg") return owned.has("bg-" + item.value);
+    if (item.type === "anim") return owned.has("anim-" + item.value);
+    return false;
+  }
+
+  function isItemSelected(item) {
+    if (item.type === "bg") return settings.bgTheme === item.value;
+    if (item.type === "anim") return settings.heartAnim === item.value;
+    return false;
+  }
+
+  function isItemActive(item) {
+    if (item.type === "boost") {
+      if (item.value === "double-hearts") return isBoostActive("doubleHearts");
+      if (item.value === "guaranteed-super") return !!boosts.guaranteedSuper;
+      if (item.value === "autospin") return isBoostActive("autospin");
+      if (item.value === "lucky-10") return (boosts.luckyLeft || 0) > 0;
+      if (item.value === "skip-animation") return isBoostActive("skipAnimation");
+      if (item.value === "next-new") return !!boosts.nextNew;
+    }
+    return false;
+  }
+
+  function formatTime(ms) {
+    if (ms <= 0) return "00:00";
+    const totalSec = Math.ceil(ms / 1000);
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function getBoostRemaining(key) {
+    const b = boosts[key];
+    if (!b) return 0;
+    if (typeof b === "number") return Math.max(0, b - Date.now());
+    if (typeof b === "object" && b.expiresAt) return Math.max(0, b.expiresAt - Date.now());
+    return 0;
+  }
+
+  function isItemDisabled(item) {
+    if (item.type === "bg" || item.type === "anim") return isItemOwned(item);
+    if (item.type === "boost") {
+      if (item.value === "next-new") return !!boosts.nextNew;
+      return isItemActive(item);
+    }
+    return false;
+  }
+
+  function buyItem(item) {
+    if (hearts < item.price) return;
+    if (isItemDisabled(item)) return;
+
+    hearts -= item.price;
+    saveHearts(hearts);
+
+    if (item.type === "bg") {
+      owned.add("bg-" + item.value);
+      saveOwned(owned);
+      settings.bgTheme = item.value;
+      saveSettings(settings);
+      applyBgTheme();
+    } else if (item.type === "anim") {
+      owned.add("anim-" + item.value);
+      saveOwned(owned);
+      settings.heartAnim = item.value;
+      saveSettings(settings);
+    } else if (item.type === "boost") {
+      if (item.value === "double-hearts") {
+        boosts.doubleHearts = Date.now() + item.duration * 1000;
+      } else if (item.value === "guaranteed-super") {
+        boosts.guaranteedSuper = true;
+      } else if (item.value === "autospin") {
+        boosts.autospin = { expiresAt: Date.now() + 60 * 1000, left: item.count };
+      } else if (item.value === "lucky-10") {
+        boosts.luckyLeft = item.count;
+      } else if (item.value === "skip-animation") {
+        boosts.skipAnimation = Date.now() + item.duration * 1000;
+      } else if (item.value === "next-new") {
+        boosts.nextNew = true;
+      }
+      saveBoosts(boosts);
+    }
+
+    updateBalance();
+    renderShop();
+    if (activePage === "collection") renderCollection();
+    if (activePage === "wheel") updateSpinCounter();
+  }
+
+  function selectTheme(item) {
+    if (!isItemOwned(item)) return;
+    if (settings.bgTheme === item.value) settings.bgTheme = "default";
+    else settings.bgTheme = item.value;
+    saveSettings(settings);
+    applyBgTheme();
+    renderShop();
+  }
+
+  function selectAnim(item) {
+    if (!isItemOwned(item)) return;
+    if (settings.heartAnim === item.value) settings.heartAnim = "default";
+    else settings.heartAnim = item.value;
+    saveSettings(settings);
+    renderShop();
+  }
 
   const canvas   = document.getElementById("wheel");
   const ctx      = canvas.getContext("2d");
   const spinBtn  = document.getElementById("spinBtn");
   const resultEl = document.getElementById("result");
+  const spinCounterEl = document.getElementById("spinCounter");
 
   const size = canvas.width;
   const center = size / 2;
   const radius = size / 2 - 10;
-  const segCount = THEMES.length;
-  const segAngle = (Math.PI * 2) / segCount;
+
+  const totalWeight = THEMES.reduce((s, t) => s + t.weight, 0);
+  let acc = 0;
+  const SECTORS = THEMES.map((t) => {
+    const angle = (t.weight / totalWeight) * Math.PI * 2;
+    const sector = { start: acc, end: acc + angle, angle };
+    acc += angle;
+    return sector;
+  });
 
   let currentRotation = 0;
 
-  // ── Рисование колеса ─────────────────────────────────────
   function drawWheel() {
     ctx.clearRect(0, 0, size, size);
     ctx.save();
     ctx.translate(center, center);
     ctx.rotate(currentRotation);
 
-    for (let i = 0; i < segCount; i++) {
-      const start = i * segAngle;
-      const end   = start + segAngle;
+    for (let i = 0; i < THEMES.length; i++) {
+      const { start, end } = SECTORS[i];
 
-      // Сектор
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.arc(0, 0, radius, start, end);
@@ -301,25 +1360,22 @@
       ctx.fillStyle = THEMES[i].color;
       ctx.fill();
 
-      // Обводка
-      ctx.strokeStyle = "rgba(255,255,255,0.55)";
+      ctx.strokeStyle = "rgba(255,255,255,0.6)";
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // Текст темы
       ctx.save();
-      ctx.rotate(start + segAngle / 2);
+      ctx.rotate((start + end) / 2);
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "#fff";
-      ctx.shadowColor = "rgba(0,0,0,0.45)";
+      ctx.fillStyle = THEMES[i].isSuperPrize ? "#2b1055" : "#fff";
+      ctx.shadowColor = THEMES[i].isSuperPrize ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.45)";
       ctx.shadowBlur = 6;
-      ctx.font = "bold 30px 'Segoe UI', sans-serif";
+      ctx.font = "bold 26px 'Segoe UI', sans-serif";
       ctx.fillText(THEMES[i].name, radius - 40, 0);
       ctx.restore();
     }
 
-    // Центральный круг
     ctx.beginPath();
     ctx.arc(0, 0, 62, 0, Math.PI * 2);
     ctx.fillStyle = "#fff";
@@ -328,23 +1384,46 @@
     ctx.restore();
   }
 
-  // ── Выпавшая тема ────────────────────────────────────────
-  function getWinningTheme() {
+  function getWinningThemeIndex() {
     const norm = ((currentRotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
     let pointerAngle = (-Math.PI / 2 - norm) % (Math.PI * 2);
     if (pointerAngle < 0) pointerAngle += Math.PI * 2;
-    const idx = Math.floor(pointerAngle / segAngle) % segCount;
-    return THEMES[idx];
+
+    for (let i = 0; i < SECTORS.length; i++) {
+      if (pointerAngle >= SECTORS[i].start && pointerAngle < SECTORS[i].end) {
+        return i;
+      }
+    }
+    return SECTORS.length - 1;
   }
 
-  // ── Вращение ─────────────────────────────────────────────
+  function updateBalance() {
+    document.getElementById("balanceValue").textContent = hearts;
+    const t = getTitle(unlocked.size);
+    const tb = document.getElementById("titleBadge");
+    if (tb) tb.textContent = `${t.icon} ${t.name}`;
+  }
+
+  function updateSpinCounter() {
+    spinCounterEl.innerHTML = `Комплиментов получено: <span class="big">${totalSpins()}</span>`;
+  }
+
   let isSpinning = false;
+  let activePage = "wheel";
+
+  function pickRandomFromTheme(themeIdx) {
+    const theme = THEMES[themeIdx];
+    const itemIdx = Math.floor(Math.random() * theme.items.length);
+    return { themeIdx, itemIdx, theme, item: theme.items[itemIdx] };
+  }
 
   function spin() {
     if (isSpinning) return;
+    if (activePage !== "wheel") return;
+
     isSpinning = true;
     spinBtn.disabled = true;
-    resultEl.classList.remove("show");
+    resultEl.classList.remove("show", "super-prize");
     resultEl.classList.add("placeholder");
     resultEl.textContent = "Крутим... 🎲";
 
@@ -353,7 +1432,8 @@
     const targetRotation = currentRotation + extraTurns * Math.PI * 2 + randomOffset;
 
     const startRotation = currentRotation;
-    const duration = 5000;
+    const skipAnim = isBoostActive("skipAnimation");
+    const duration = skipAnim ? 1500 : 5000;
     const startTime = performance.now();
 
     function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
@@ -372,27 +1452,120 @@
         currentRotation = targetRotation % (Math.PI * 2);
         drawWheel();
 
-        const winner = getWinningTheme();
-        const compliment = winner.items[Math.floor(Math.random() * winner.items.length)];
+        let chosen = null;
+
+        if (boosts.nextNew) {
+          const missing = [];
+          THEMES.forEach((theme, tIdx) => {
+            theme.items.forEach((_, iIdx) => {
+              const id = complimentId(tIdx, iIdx);
+              if (!unlocked.has(id)) missing.push({ tIdx, iIdx });
+            });
+          });
+          if (missing.length > 0) {
+            const pick = missing[Math.floor(Math.random() * missing.length)];
+            chosen = {
+              themeIdx: pick.tIdx,
+              itemIdx: pick.iIdx,
+              theme: THEMES[pick.tIdx],
+              item: THEMES[pick.tIdx].items[pick.iIdx]
+            };
+          } else {
+            boosts.nextNew = false;
+            saveBoosts(boosts);
+          }
+        }
+
+        if (!chosen && boosts.guaranteedSuper) {
+          const superIdx = THEMES.findIndex(t => t.isSuperPrize);
+          chosen = pickRandomFromTheme(superIdx);
+          boosts.guaranteedSuper = false;
+          saveBoosts(boosts);
+        }
+
+        if (!chosen) {
+          let themeIdx = getWinningThemeIndex();
+          if (!THEMES[themeIdx].isSuperPrize && (boosts.luckyLeft || 0) > 0) {
+            const superIdx = THEMES.findIndex(t => t.isSuperPrize);
+            if (Math.random() < 0.5) themeIdx = superIdx;
+          }
+          if ((boosts.luckyLeft || 0) > 0) {
+            boosts.luckyLeft -= 1;
+            if (boosts.luckyLeft <= 0) delete boosts.luckyLeft;
+            saveBoosts(boosts);
+          }
+          chosen = pickRandomFromTheme(themeIdx);
+        }
+
+        if (boosts.nextNew) {
+          boosts.nextNew = false;
+          saveBoosts(boosts);
+        }
+
+        const { themeIdx, itemIdx, theme, item } = chosen;
+
+        const id = complimentId(themeIdx, itemIdx);
+        const isNew = !unlocked.has(id);
+        unlocked.add(id);
+        saveUnlocked(unlocked);
+
+        spinStats[id] = (spinStats[id] || 0) + 1;
+        saveStats(spinStats);
+
+        let earned = theme.isSuperPrize ? 5 : 1;
+        if (isBoostActive("doubleHearts")) earned *= 2;
+        hearts += earned;
+        saveHearts(hearts);
+
+        updateSpinCounter();
+        updateBalance();
 
         resultEl.classList.remove("placeholder");
+        if (theme.isSuperPrize) resultEl.classList.add("super-prize");
+
         resultEl.innerHTML =
-          `<span class="theme-tag">${winner.name}</span>` +
-          `<span class="compliment">${compliment}</span>`;
+          `<span class="theme-tag">${theme.name}</span>` +
+          `<span class="compliment">` +
+          `<span class="compliment-sticker">${item.sticker}</span>` +
+          `${item.text}` +
+          (isNew ? `<span class="new-badge">новое!</span>` : "") +
+          `<span class="new-badge" style="background:#ff4d6d;color:#fff;">+${earned} 💖</span>` +
+          `</span>`;
         resultEl.classList.add("show");
 
-        spawnHearts();
+        if (activePage === "wheel") {
+          spawnHearts(theme.isSuperPrize ? ["🎉", "🎁", "✨", "💛", "🌟"] : null);
+        }
+
+        if (activePage === "collection") renderCollection();
+
         isSpinning = false;
         spinBtn.disabled = false;
+
+        if (boosts.autospin && boosts.autospin.left > 0) {
+          boosts.autospin.left -= 1;
+          if (boosts.autospin.left <= 0) delete boosts.autospin;
+          saveBoosts(boosts);
+          setTimeout(() => spin(), 400);
+        }
       }
     }
 
     requestAnimationFrame(animate);
   }
 
-  // ── Сердечки ─────────────────────────────────────────────
-  function spawnHearts() {
-    const emojis = ["💖", "💕", "❤️", "💗", "💘"];
+  function spawnHearts(emojisOverride) {
+    let emojis;
+    if (emojisOverride) {
+      emojis = emojisOverride;
+    } else if (settings.heartAnim === "stars") {
+      emojis = ["✨", "🌟", "⭐", "💫"];
+    } else if (settings.heartAnim === "flowers") {
+      emojis = ["🌸", "🌺", "🌷", "🌼"];
+    } else {
+      emojis = ["💖", "💕", "❤️", "💗", "💘"];
+    }
+
     const rect = canvas.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
@@ -409,9 +1582,342 @@
     }
   }
 
-  // ── Старт ────────────────────────────────────────────────
+  const counterEl        = document.getElementById("counter");
+  const progressFill     = document.getElementById("progressFill");
+  const collectionListEl = document.getElementById("collectionList");
+  const goldenShelfEl    = document.getElementById("goldenShelf");
+
+  function isThemeCompleted(tIdx) {
+    const theme = THEMES[tIdx];
+    return theme.items.every((_, iIdx) => unlocked.has(complimentId(tIdx, iIdx)));
+  }
+
+  function allThemesCompleted() {
+    return THEMES.every((_, tIdx) => isThemeCompleted(tIdx));
+  }
+
+  function renderCoupon(tIdx, coupon, isGrand) {
+    const key = isGrand ? "grand" : `theme-${tIdx}`;
+    const used = usedCoupons.has(key);
+    const couponClass = used ? "coupon used" : "coupon";
+    const number = isGrand ? "00" : String(tIdx + 1).padStart(2, "0");
+
+    return `
+      <div class="coupon-area">
+        <div class="coupon-scene">
+          <div class="${couponClass}" data-key="${key}">
+            <div class="coupon-face">
+              <div class="coupon-top">
+                <span>КУПОН</span>
+                <span class="coupon-number">№ ${number}</span>
+              </div>
+              <div class="coupon-front-inner">
+                <span class="coupon-icon">${coupon.icon}</span>
+                <span class="coupon-name">${coupon.name}</span>
+                <span class="coupon-hint">Нажми, чтобы перевернуть</span>
+                <span class="coupon-used-label">Использован</span>
+              </div>
+            </div>
+            <div class="coupon-face coupon-back">
+              <div class="coupon-top">
+                <span>КУПОН</span>
+                <span class="coupon-number">№ ${number}</span>
+              </div>
+              <div class="coupon-back-inner">
+                <span class="coupon-desc">${coupon.desc}</span>
+                <button class="coupon-activate-btn" data-key="${key}">Активировать</button>
+                <span class="coupon-used-label">Использован</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGoldenShelf() {
+    const allCompliments = [];
+    THEMES.forEach((theme, tIdx) => {
+      theme.items.forEach((item, iIdx) => {
+        const id = complimentId(tIdx, iIdx);
+        if (unlocked.has(id)) {
+          allCompliments.push({
+            text: item.text,
+            sticker: item.sticker,
+            count: spinStats[id] || 0
+          });
+        }
+      });
+    });
+
+    if (allCompliments.length < 3) { goldenShelfEl.innerHTML = ""; return; }
+
+    allCompliments.sort((a, b) => b.count - a.count);
+    const top3 = allCompliments.slice(0, 3);
+    const medals = ["🥇", "🥈", "🥉"];
+
+    let html = `<div class="golden-shelf">`;
+    html += `<div class="golden-shelf-title">🏅 Золотая полка — топ-3</div>`;
+    html += `<ul class="golden-shelf-list">`;
+    top3.forEach((c, i) => {
+      html += `<li><span class="medal">${medals[i]}</span><span>${c.sticker} ${c.text}</span><span class="count">× ${c.count}</span></li>`;
+    });
+    html += `</ul></div>`;
+    goldenShelfEl.innerHTML = html;
+  }
+
+  function renderCollection() {
+    const count = unlocked.size;
+    counterEl.innerHTML = `Собрано комплиментов <span class="big">${count}</span> из ${TOTAL}`;
+    progressFill.style.width = `${(count / TOTAL) * 100}%`;
+
+    const t = getTitle(count);
+    const tb = document.getElementById("titleBadge");
+    if (tb) tb.textContent = `${t.icon} ${t.name}`;
+
+    renderGoldenShelf();
+
+    let html = "";
+    THEMES.forEach((theme, tIdx) => {
+      let gotInTheme = 0;
+      theme.items.forEach((_, iIdx) => {
+        if (unlocked.has(complimentId(tIdx, iIdx))) gotInTheme++;
+      });
+      const completed = gotInTheme === theme.items.length;
+
+      html += `<div class="theme-block ${theme.isSuperPrize ? "super" : ""} ${completed ? "completed" : ""}">`;
+      html += `<div class="theme-block-title">`;
+      html += `<span><span class="theme-icon">${theme.categoryIcon}</span>${theme.name}` +
+              (completed ? `<span class="completed-badge">Собрано!</span>` : "") +
+              `</span>`;
+      html += `<span class="count">${gotInTheme} / ${theme.items.length}</span>`;
+      html += `</div>`;
+      html += `<ul class="compliment-list">`;
+
+      theme.items.forEach((item, iIdx) => {
+        const id = complimentId(tIdx, iIdx);
+        const got = unlocked.has(id);
+        const drops = spinStats[id] || 0;
+
+        html += `<li class="${got ? "unlocked" : "locked"}">`;
+        html += `<span class="mark">${got ? item.sticker : "🔒"}</span>`;
+        html += `<span class="text">${got ? item.text : "Ещё не получено…"}</span>`;
+        if (got) html += `<span class="drop-count">× ${drops}</span>`;
+        html += `</li>`;
+      });
+
+      html += `</ul>`;
+
+      if (completed) html += renderCoupon(tIdx, theme.coupon, false);
+
+      html += `</div>`;
+    });
+
+    if (allThemesCompleted()) {
+      html += `<div class="theme-block super completed">`;
+      html += `<div class="theme-block-title">`;
+      html += `<span><span class="theme-icon">💍</span>Финальный купон<span class="completed-badge">Все комплименты собраны!</span></span>`;
+      html += `</div>`;
+      html += renderCoupon(-1, GRAND_COUPON, true);
+      html += `</div>`;
+    }
+
+    collectionListEl.innerHTML = html;
+
+    collectionListEl.querySelectorAll(".coupon").forEach(couponEl => {
+      couponEl.addEventListener("click", (e) => {
+        if (e.target.closest(".coupon-activate-btn")) return;
+        couponEl.classList.toggle("flipped");
+      });
+    });
+
+    collectionListEl.querySelectorAll(".coupon-activate-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const key = btn.dataset.key;
+        if (usedCoupons.has(key)) return;
+        if (!confirm("Активировать купон? После активации он будет помечен как использованный.")) return;
+        usedCoupons.add(key);
+        saveUsedCoupons(usedCoupons);
+        renderCollection();
+      });
+    });
+  }
+
+  const shopListEl = document.getElementById("shopList");
+
+  function renderShop() {
+    let html = "";
+    SHOP_CATEGORIES.forEach(cat => {
+      const items = SHOP_ITEMS.filter(i => i.category === cat);
+      if (items.length === 0) return;
+
+      html += `<div class="shop-section">`;
+      html += `<div class="shop-section-title">${cat}</div>`;
+
+      items.forEach(item => {
+        const ownedState = isItemOwned(item);
+        const selectedState = isItemSelected(item);
+        const activeState = isItemActive(item);
+        const disabled = isItemDisabled(item) || hearts < item.price;
+
+        let btnHtml = "";
+        let timerHtml = "";
+
+        if (item.type === "bg" || item.type === "anim") {
+          if (ownedState) {
+            const isSelected = selectedState;
+            btnHtml = `<button class="shop-item-btn ${isSelected ? "selected" : "secondary"}" data-id="${item.id}">${isSelected ? "✓ Выбрано" : "Выбрать"}</button>`;
+          } else {
+            btnHtml = `<button class="shop-item-btn" data-id="${item.id}" ${disabled ? "disabled" : ""}>💖 ${item.price}</button>`;
+          }
+        } else if (item.type === "boost" && (item.value === "double-hearts" || item.value === "skip-animation")) {
+          const key = item.value === "double-hearts" ? "doubleHearts" : "skipAnimation";
+          if (isBoostActive(key)) {
+            const rem = getBoostRemaining(key);
+            btnHtml = `<button class="shop-item-btn active-boost" data-id="${item.id}" disabled>Активно</button>`;
+            timerHtml = `<div class="timer-label" data-timer="${key}">${formatTime(rem)}</div>`;
+          } else {
+            btnHtml = `<button class="shop-item-btn" data-id="${item.id}" ${disabled ? "disabled" : ""}>💖 ${item.price}</button>`;
+          }
+        } else if (item.type === "boost") {
+          if (item.value === "next-new") {
+            if (boosts.nextNew) {
+              btnHtml = `<button class="shop-item-btn active-boost" data-id="${item.id}" disabled>Ждёт спина</button>`;
+            } else {
+              btnHtml = `<button class="shop-item-btn" data-id="${item.id}" ${disabled ? "disabled" : ""}>💖 ${item.price}</button>`;
+            }
+          } else if (activeState) {
+            btnHtml = `<button class="shop-item-btn active-boost" data-id="${item.id}" disabled>Активно</button>`;
+          } else {
+            btnHtml = `<button class="shop-item-btn" data-id="${item.id}" ${disabled ? "disabled" : ""}>💖 ${item.price}</button>`;
+          }
+        }
+
+        const ownedClass = (ownedState || activeState) ? "owned" : "";
+
+        html += `<div class="shop-item ${ownedClass}">`;
+        html += `<div class="shop-item-icon">${item.icon}</div>`;
+        html += `<div class="shop-item-info">`;
+        html += `<div class="shop-item-name">${item.name}</div>`;
+        html += `<div class="shop-item-desc">${item.desc}</div>`;
+        html += `</div>`;
+        html += `<div class="shop-item-actions">`;
+        html += btnHtml;
+        html += timerHtml;
+        html += `</div>`;
+        html += `</div>`;
+      });
+
+      html += `</div>`;
+    });
+
+    shopListEl.innerHTML = html;
+
+    shopListEl.querySelectorAll(".shop-item-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        const item = SHOP_ITEMS.find(i => i.id === id);
+        if (!item) return;
+
+        if (item.type === "bg") {
+          if (isItemOwned(item)) selectTheme(item);
+          else if (hearts >= item.price) buyItem(item);
+          return;
+        }
+        if (item.type === "anim") {
+          if (isItemOwned(item)) selectAnim(item);
+          else if (hearts >= item.price) buyItem(item);
+          return;
+        }
+
+        if (isItemDisabled(item)) return;
+        if (hearts < item.price) return;
+        buyItem(item);
+      });
+    });
+  }
+
+  setInterval(() => {
+    if (activePage !== "shop") return;
+    document.querySelectorAll(".timer-label[data-timer]").forEach(el => {
+      const key = el.dataset.timer;
+      const rem = getBoostRemaining(key);
+      if (rem <= 0) {
+        renderShop();
+        return;
+      }
+      el.textContent = formatTime(rem);
+    });
+  }, 1000);
+
+  const navWheel  = document.getElementById("nav-wheel");
+  const navColl   = document.getElementById("nav-collection");
+  const navShop   = document.getElementById("nav-shop");
+  const pageWheel = document.getElementById("page-wheel");
+  const pageColl  = document.getElementById("page-collection");
+  const pageShop  = document.getElementById("page-shop");
+
+  function showPage(page) {
+    activePage = page;
+    pageWheel.classList.toggle("active", page === "wheel");
+    pageColl.classList.toggle("active", page === "collection");
+    pageShop.classList.toggle("active", page === "shop");
+    navWheel.classList.toggle("active", page === "wheel");
+    navColl.classList.toggle("active", page === "collection");
+    navShop.classList.toggle("active", page === "shop");
+
+    if (page === "wheel") {
+      spinBtn.disabled = isSpinning;
+      drawWheel();
+      updateSpinCounter();
+    } else if (page === "collection") {
+      spinBtn.disabled = true;
+      spinBtn.blur();
+      renderCollection();
+    } else if (page === "shop") {
+      spinBtn.disabled = true;
+      spinBtn.blur();
+      renderShop();
+    }
+    updateBalance();
+  }
+
+  navWheel.addEventListener("click", () => showPage("wheel"));
+  navColl.addEventListener("click", () => showPage("collection"));
+  navShop.addEventListener("click", () => showPage("shop"));
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (!confirm("Точно сбросить весь прогресс? Всё: комплименты, сердечки, купоны, покупки — исчезнет.")) return;
+    unlocked = new Set();
+    usedCoupons = new Set();
+    spinStats = {};
+    hearts = 0;
+    owned = new Set();
+    boosts = {};
+    settings = { bgTheme: "default", heartAnim: "default" };
+    saveUnlocked(unlocked);
+    saveUsedCoupons(usedCoupons);
+    saveStats(spinStats);
+    saveHearts(hearts);
+    saveOwned(owned);
+    saveBoosts(boosts);
+    saveSettings(settings);
+    try { localStorage.removeItem(MIGRATED_FLAG); } catch (e) {}
+    applyBgTheme();
+    drawWheel();
+    updateSpinCounter();
+    updateBalance();
+    renderCollection();
+  });
+
   spinBtn.addEventListener("click", spin);
+  applyBgTheme();
   drawWheel();
+  updateSpinCounter();
+  updateBalance();
+  renderCollection();
+  renderShop();
 </script>
 </body>
 </html>
