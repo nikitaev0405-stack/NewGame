@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Колесо комплиментов 💕</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #2b1055 0%, #7597de 100%);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    padding: 20px;
+    overflow: hidden;
+  }
+
+  h1 {
+    color: #fff;
+    font-size: 1.6rem;
+    margin-bottom: 20px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    text-align: center;
+  }
+
+  .wheel-container {
+    position: relative;
+    width: min(90vw, 460px);
+    height: min(90vw, 460px);
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    box-shadow: 0 0 0 8px rgba(255,255,255,0.15),
+                0 20px 50px rgba(0,0,0,0.4);
+    will-change: transform; /* подсказка браузеру для плавности */
+  }
+
+  .pointer {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 18px solid transparent;
+    border-right: 18px solid transparent;
+    border-top: 34px solid #ff4d6d;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.4));
+    z-index: 10;
+  }
+
+  .spin-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(circle at 35% 30%, #ff8fa3, #ff4d6d);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35),
+                inset 0 -3px 8px rgba(0,0,0,0.2);
+    z-index: 5;
+    transition: transform 0.15s ease;
+    line-height: 1.1;
+  }
+
+  .spin-btn:hover:not(:disabled) { transform: translate(-50%, -50%) scale(1.07); }
+  .spin-btn:active:not(:disabled) { transform: translate(-50%, -50%) scale(0.95); }
+  .spin-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .result {
+    margin-top: 24px;
+    min-height: 60px;
+    max-width: 90vw;
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 14px 28px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.25);
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    line-height: 1.35;
+  }
+
+  .result.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .result.placeholder {
+    opacity: 0.55;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .result .theme-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #ffd6e0;
+    background: rgba(255,255,255,0.15);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  .result .compliment {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .heart {
+    position: fixed;
+    pointer-events: none;
+    font-size: 22px;
+    z-index: 100;
+    animation: floatUp 1.6s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    0%   { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(-140px) scale(1.6) rotate(25deg); }
+  }
+</style>
+</head>
+<body>
+
+  <h1>💕 Колесо комплиментов 💕</h1>
+
+  <div class="wheel-container">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="1000" height="1000"></canvas>
+    <button class="spin-btn" id="spinBtn">КРУТИТЬ</button>
+  </div>
+
+  <div class="result placeholder" id="result">Нажми «Крутить» 😉</div>
+
+<script>
+  // ── Темы и комплименты ───────────────────────────────────
+  const THEMES = [
+    {
+      name: "Улыбка и смех",
+      color: "#ff4d6d",
+      items: [
+        "У тебя самая красивая улыбка на свете!",
+        "Твой смех – моя любимая музыка!",
+        "Ты причина моей улыбки!)",
+        "Ты бываешь очень смешной!)"
+      ]
+    },
+    {
+      name: "Глаза и внешность",
+      color: "#ff8fa3",
+      items: [
+        "Твои глаза – как отдельный вид искусства!",
+        "Я могу смотреть на тебя бесконечно!",
+        "Ты выглядишь потрясающе! Утром тоже!)",
+        "Обожаю твои мягкие щёчки!)",
+        "У тебя очень красивое имя!)",
+        "Ты мой самый красивый цветочек!)"
+      ]
+    },
+    {
+      name: "Нежность и забота",
+      color: "#ffb3c1",
+      items: [
+        "У тебя такие нежные руки!",
+        "Твоя забота это отдельный вид тепла!",
+        "Ты умеешь создать уют из ничего!)",
+        "Твои объятия лечат лучше любого лекарства!",
+        "Наши объятия – моё любимое времяпровождение!)",
+        "У твоих волос очень вкусный запах!"
+      ]
+    },
+    {
+      name: "Характер и ум",
+      color: "#c9184a",
+      items: [
+        "Ты самая добрая девушка на планете!",
+        "Ты моя умничка!)",
+        "Твоя честность – это то, что я сильно ценю!",
+        "Ценю твою искренность!",
+        "Ты очень талантливая девушка!",
+        "Ты лучшая в том, что делаешь!",
+        "Твоя интуиция меня иногда удивляет!)"
+      ]
+    },
+    {
+      name: "Поддержка и вдохновение",
+      color: "#ff758f",
+      items: [
+        "Я всегда готов тебя поддержать!",
+        "Ты меняешь меня в лучшую сторону!",
+        "Ты меня вдохновляешь!)",
+        "Твоя энергия заряжает меня!",
+        "Ты очень близкий для меня человек!",
+        "С тобой я забываю, что такое скука!)"
+      ]
+    },
+    {
+      name: "Время вместе",
+      color: "#ffa5b0",
+      items: [
+        "Я помню нашу первую прогулку вместе – это было мило!)",
+        "С тобой даже обычный день становится особенным!",
+        "Каждая наша прогулка – это огромная радость для меня!",
+        "Каждый момент с тобой это подарок для меня!)",
+        "Каждая встреча с тобой для меня особенная!)",
+        "С тобой интересно говорить о чём угодно!",
+        "Я скучаю по тебе даже когда ты рядом!)",
+        "Я готов слушать тебя вечно!"
+      ]
+    },
+    {
+      name: "Любовь и счастье",
+      color: "#e5383b",
+      items: [
+        "Ты моё счастье!",
+        "Я люблю тебя больше с каждым днём!",
+        "Ты моя радость!)",
+        "С тобой я чувствую себя счастливым каждый день!",
+        "Ты – моя самая большая удача!!!",
+        "Хочу быть с тобой вместе всегда!)",
+        "Ты моя мечта, которая стала реальностью!!",
+        "Утром я думаю только о тебе!",
+        "Любовь к тебе это моё самое лучшее решение!)",
+        "Я люблю тебя! Люблю за всё, что ты делаешь для меня!",
+        "Ты – главный повод для радости!"
+      ]
+    },
+    {
+      name: "Сюрпризы и мечты",
+      color: "#ff6b8b",
+      items: [
+        "Интересно сделал ли я предложение?)",
+        "Я хочу исполнять твои мечты!)",
+        "Я хочу радовать тебя каждый день!)",
+        "СУПЕР-ПРИЗ: Букет цветов и киндеры!))",
+        "Ты мой котёночек!",
+        "Ты мой пингвинчик!)",
+        "Ты сегодня милашка!",
+        "В тебе всё прекрасно, даже когда ты злишься!)",
+        "Мне очень нравится твой вкус в одежде!)",
+        "Ты очень приятный в общении человек!",
+        "Ты делаешь мой мир ярче просто своим присутствием!)"
+      ]
+    }
+  ];
+  // ─────────────────────────────────────────────────────────
+
+  const canvas   = document.getElementById("wheel");
+  const ctx      = canvas.getContext("2d");
+  const spinBtn  = document.getElementById("spinBtn");
+  const resultEl = document.getElementById("result");
+
+  const size = canvas.width;
+  const center = size / 2;
+  const radius = size / 2 - 10;
+  const segCount = THEMES.length;
+  const segAngle = (Math.PI * 2) / segCount;
+
+  let currentRotation = 0;
+
+  // ── Рисование колеса ─────────────────────────────────────
+  function drawWheel() {
+    ctx.clearRect(0, 0, size, size);
+    ctx.save();
+    ctx.translate(center, center);
+    ctx.rotate(currentRotation);
+
+    for (let i = 0; i < segCount; i++) {
+      const start = i * segAngle;
+      const end   = start + segAngle;
+
+      // Сектор
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, radius, start, end);
+      ctx.closePath();
+      ctx.fillStyle = THEMES[i].color;
+      ctx.fill();
+
+      // Обводка
+      ctx.strokeStyle = "rgba(255,255,255,0.55)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Текст темы
+      ctx.save();
+      ctx.rotate(start + segAngle / 2);
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fff";
+      ctx.shadowColor = "rgba(0,0,0,0.45)";
+      ctx.shadowBlur = 6;
+      ctx.font = "bold 30px 'Segoe UI', sans-serif";
+      ctx.fillText(THEMES[i].name, radius - 40, 0);
+      ctx.restore();
+    }
+
+    // Центральный круг
+    ctx.beginPath();
+    ctx.arc(0, 0, 62, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // ── Выпавшая тема ────────────────────────────────────────
+  function getWinningTheme() {
+    const norm = ((currentRotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    let pointerAngle = (-Math.PI / 2 - norm) % (Math.PI * 2);
+    if (pointerAngle < 0) pointerAngle += Math.PI * 2;
+    const idx = Math.floor(pointerAngle / segAngle) % segCount;
+    return THEMES[idx];
+  }
+
+  // ── Вращение ─────────────────────────────────────────────
+  let isSpinning = false;
+
+  function spin() {
+    if (isSpinning) return;
+    isSpinning = true;
+    spinBtn.disabled = true;
+    resultEl.classList.remove("show");
+    resultEl.classList.add("placeholder");
+    resultEl.textContent = "Крутим... 🎲";
+
+    const extraTurns = 6 + Math.random() * 4;
+    const randomOffset = Math.random() * Math.PI * 2;
+    const targetRotation = currentRotation + extraTurns * Math.PI * 2 + randomOffset;
+
+    const startRotation = currentRotation;
+    const duration = 5000;
+    const startTime = performance.now();
+
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+    function animate(now) {
+      const elapsed = now - startTime;
+      const t = Math.min(elapsed / duration, 1);
+      const eased = easeOutCubic(t);
+
+      currentRotation = startRotation + (targetRotation - startRotation) * eased;
+      drawWheel();
+
+      if (t < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        currentRotation = targetRotation % (Math.PI * 2);
+        drawWheel();
+
+        const winner = getWinningTheme();
+        const compliment = winner.items[Math.floor(Math.random() * winner.items.length)];
+
+        resultEl.classList.remove("placeholder");
+        resultEl.innerHTML =
+          `<span class="theme-tag">${winner.name}</span>` +
+          `<span class="compliment">${compliment}</span>`;
+        resultEl.classList.add("show");
+
+        spawnHearts();
+        isSpinning = false;
+        spinBtn.disabled = false;
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  // ── Сердечки ─────────────────────────────────────────────
+  function spawnHearts() {
+    const emojis = ["💖", "💕", "❤️", "💗", "💘"];
+    const rect = canvas.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    for (let i = 0; i < 12; i++) {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      heart.style.left = (cx + (Math.random() - 0.5) * 220) + "px";
+      heart.style.top  = (cy + (Math.random() - 0.5) * 220) + "px";
+      heart.style.animationDelay = (Math.random() * 0.4) + "s";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 2200);
+    }
+  }
+
+  // ── Старт ────────────────────────────────────────────────
+  spinBtn.addEventListener("click", spin);
+  drawWheel();
+</script>
+</body>
+</html>
